@@ -1,326 +1,281 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Угадай число</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #fafafa;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #333;
-        }
-        .container {
-            background: #fff;
-            padding: 50px;
-            border-radius: 16px;
-            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
-            text-align: center;
-            max-width: 420px;
-            width: 90%;
-        }
-        h1 {
-            font-size: 1.8em;
-            font-weight: 300;
-            margin-bottom: 8px;
-            letter-spacing: -0.5px;
-        }
-        .subtitle {
-            color: #999;
-            font-size: 14px;
-            margin-bottom: 35px;
-        }
-        input {
-            padding: 16px;
-            font-size: 32px;
-            font-weight: 300;
-            border: 1px solid #e0e0e0;
-            border-radius: 12px;
-            width: 120px;
-            text-align: center;
-            outline: none;
-            transition: 0.2s;
-        }
-        input:focus {
-            border-color: #333;
-        }
-        button {
-            display: block;
-            margin: 25px auto 0;
-            padding: 14px 36px;
-            font-size: 15px;
-            background: #111;
-            border: none;
-            border-radius: 30px;
-            color: #fff;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        button:hover {
-            background: #333;
-        }
-        button:disabled {
-            opacity: 0.4;
-        }
-        .progress-container {
-            margin-top: 35px;
-            display: none;
-        }
-        .progress-bar {
-            height: 4px;
-            background: #f0f0f0;
-            border-radius: 2px;
-            overflow: hidden;
-        }
-        .progress-fill {
-            height: 100%;
-            background: #111;
-            width: 0%;
-            transition: width 1.5s ease-out;
-        }
-        .progress-fill.falling {
-            transition: width 2s ease-in;
-        }
-        .status {
-            margin-top: 18px;
-            font-size: 14px;
-            color: #666;
-            min-height: 45px;
-        }
-        .status.crisis {
-            color: #e74c3c;
-            font-weight: 500;
-        }
-        .result {
-            margin-top: 30px;
-            font-size: 24px;
-            font-weight: 300;
-            display: none;
-            padding: 25px;
-            background: #fafafa;
-            border-radius: 12px;
-            animation: fadeIn 0.4s;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .message {
-            margin-top: 18px;
-            padding: 18px;
-            background: #f5f5f5;
-            border-radius: 10px;
-            font-size: 14px;
-            line-height: 1.6;
-            color: #555;
-            display: none;
-            animation: slideIn 0.4s;
-        }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .message.crisis {
-            background: #fff0f0;
-            color: #c0392b;
-            animation: shake 0.5s;
-        }
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
-        .reset-btn {
-            margin-top: 20px;
-            padding: 12px 28px;
-            font-size: 14px;
-            background: transparent;
-            border: 1px solid #ccc;
-            color: #666;
-        }
-        .reset-btn:hover {
-            border-color: #333;
-            color: #333;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: system-ui, sans-serif; 
+      background: #0a0a0a; 
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .calc {
+      background: #111;
+      border-radius: 32px;
+      padding: 30px;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .display {
+      background: #1a1a1a;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      text-align: right;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .display .label { color: #666; font-size: 14px; margin-bottom: 5px; }
+    .display .value { color: #fff; font-size: 48px; font-weight: 300; }
+    .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .btn {
+      padding: 22px;
+      font-size: 22px;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    .btn:hover { background: #2a2a2a; }
+    .btn:active { transform: scale(0.95); }
+    .btn-c { background: #ff3366; }
+    .btn-eq { background: #fff; color: #000; font-size: 24px; font-weight: 600; }
+    
+    .prices {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+    .prices h2 { color: #fff; font-size: 24px; font-weight: 400; margin-bottom: 30px; }
+    .plans { 
+      display: flex; 
+      gap: 15px; 
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .plan {
+      background: #1a1a1a;
+      border-radius: 16px;
+      padding: 25px 20px;
+      text-align: left;
+      width: 200px;
+    }
+    .plan.pro { border: 1px solid #fff; }
+    .plan-name { color: #fff; font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+    .plan-price { color: #fff; font-size: 28px; font-weight: 700; margin-bottom: 15px; }
+    .plan ul { list-style: none; padding: 0; margin: 0; }
+    .plan li { color: #888; font-size: 12px; padding: 6px 0; border-bottom: 1px solid #222; }
+    .plan.pro li:nth-child(2) { color: #00ff88; }
+    .pay-btn {
+      display: block;
+      width: 100%;
+      margin-top: 15px;
+      padding: 12px;
+      background: #222;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .plan.pro .pay-btn { background: #fff; color: #000; }
+
+    .card-form {
+      display: none;
+      background: #111;
+      padding: 30px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .card-form h3 { color: #fff; margin-bottom: 25px; font-size: 18px; font-weight: 500; }
+    .card-form input {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 15px;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+    }
+    .card-form .submit {
+      width: 100%;
+      padding: 16px;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card-form .back {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      background: transparent;
+      color: #666;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .joke {
+      display: none;
+      font-size: 72px;
+      font-weight: 900;
+      color: #ff3366;
+      animation: pulse 0.3s infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.1); }
+    }
+
+    .back-btn {
+      display: none;
+      margin: 20px auto 0;
+      padding: 10px 24px;
+      background: transparent;
+      color: #666;
+      border: 1px solid #333;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Введи число</h1>
-        <p class="subtitle">А я попробую угадать</p>
-        
-        <input type="number" id="numberInput" min="1" max="10" placeholder="?">
-        <br>
-        <button id="submitBtn" onclick="startProcess()">Отправить</button>
-        
-        <div class="progress-container" id="progressContainer">
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-            <div class="status" id="status"></div>
-        </div>
-        
-        <div id="messages"></div>
-        
-        <div class="result" id="result"></div>
-        
-        <button class="reset-btn" id="resetBtn" onclick="reset()" style="display:none;">Начать заново</button>
+  <div class="calc" id="calc">
+    <div class="display">
+      <div class="label">Сумма</div>
+      <div class="value" id="display">0</div>
     </div>
+    <div class="buttons">
+      <button class="btn" onclick="add('7')">7</button>
+      <button class="btn" onclick="add('8')">8</button>
+      <button class="btn" onclick="add('9')">9</button>
+      <button class="btn" onclick="add('/')">/</button>
+      <button class="btn" onclick="add('4')">4</button>
+      <button class="btn" onclick="add('5')">5</button>
+      <button class="btn" onclick="add('6')">6</button>
+      <button class="btn" onclick="add('*')">×</button>
+      <button class="btn" onclick="add('1')">1</button>
+      <button class="btn" onclick="add('2')">2</button>
+      <button class="btn" onclick="add('3')">3</button>
+      <button class="btn" onclick="add('-')">−</button>
+      <button class="btn" onclick="add('0')">0</button>
+      <button class="btn" onclick="add('.')">.</button>
+      <button class="btn btn-c" onclick="clearCalc()">C</button>
+      <button class="btn" onclick="add('+')">+</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px;">
+      <button class="btn btn-eq" style="grid-column: span 4;" onclick="showPrices()">=</button>
+    </div>
+  </div>
 
-    <script>
-        let progress = 0;
-        
-        const steps = [
-            { progress: 15, status: "Подключение", message: "Анализируем входящие данные..." },
-            { progress: 30, status: "Обработка", message: "ИИ утверждает: это точно не одиннадцать 🤔" },
-            { progress: 45, status: "Сопоставление", message: "По данным нейросети, число пахнет двойкой" },
-            { progress: 60, status: "Корреляция", message: "Матрица показывает: 7, но это неточно" },
-            { progress: 75, status: "Консультация", message: "Вызываем психолога..." },
-            { delay: 1500, crisis: true },
-            { progress: 25, status: "Кризис", message: "Психолог попал в психушку", crisis: true, falling: true },
-            { progress: 40, status: "Восстановление", message: "Оставшиеся сотрудники добивают анализ" },
-            { progress: 65, status: "Альтернатива", message: "Эйнштейн советует: 3 или 4. Он давно умер" },
-            { progress: 85, status: "Финал", message: "ГПТ-5 выдал результат" },
-            { progress: 100, status: "Готово", message: "" }
-        ];
+  <div class="prices" id="prices">
+    <h2>Выберите тарифный план</h2>
+    <div class="plans">
+      <div class="plan">
+        <div class="plan-name">Бесплатный</div>
+        <div class="plan-price">0₽</div>
+        <ul>
+          <li>• 3 ответа в день</li>
+          <li>• Нейросеть врет 50% времени</li>
+          <li>• Без гарантий</li>
+        </ul>
+        <button class="pay-btn" onclick="showCard()">Оплатить</button>
+      </div>
+      <div class="plan pro">
+        <div class="plan-name">PRO</div>
+        <div class="plan-price">999₽/мес</div>
+        <ul>
+          <li>• Безлимитные ответы</li>
+          <li>• Точные ответы</li>
+          <li>• Психолог в подарок</li>
+          <li>• Ночной звонок от ИИ в 3 часа</li>
+        </ul>
+        <button class="pay-btn" onclick="showCard()">Оплатить</button>
+      </div>
+      <div class="plan">
+        <div class="plan-name">Стандарт</div>
+        <div class="plan-price">99₽/мес</div>
+        <ul>
+          <li>• 10 ответов в день</li>
+          <li>• Нейросеть иногда врёт</li>
+          <li>• Поддержка ответит через год</li>
+        </ul>
+        <button class="pay-btn" onclick="showCard()">Оплатить</button>
+      </div>
+    </div>
+    <button class="back-btn" onclick="back()">← Назад</button>
+  </div>
 
-        function startProcess() {
-            const input = document.getElementById('numberInput');
-            const userNumber = parseInt(input.value);
+  <div class="card-form" id="card">
+    <h3>Оплата подписки</h3>
+    <input type="text" placeholder="Номер карты" maxlength="19">
+    <input type="text" placeholder="ММ/ГГ" maxlength="5">
+    <input type="text" placeholder="CVC" maxlength="4">
+    <button class="submit" onclick="showJoke()">Оплатить</button>
+    <button class="back" onclick="back()">Назад</button>
+  </div>
 
-            if (isNaN(userNumber) || userNumber < 1 || userNumber > 10) {
-                alert('Введите число от 1 до 10');
-                return;
-            }
+  <div class="joke" id="joke">ШУТКА</div>
 
-            progress = 0;
-            
-            document.getElementById('submitBtn').disabled = true;
-            document.getElementById('progressContainer').style.display = 'block';
-            document.getElementById('messages').innerHTML = '';
-            document.getElementById('result').style.display = 'none';
-            document.getElementById('resetBtn').style.display = 'none';
-            document.getElementById('progressFill').className = 'progress-fill';
+  <script>
+    let display = '0';
 
-            let index = 0;
+    function update() {
+      document.getElementById('display').textContent = display;
+    }
 
-            function showNext() {
-                if (index < steps.length) {
-                    const s = steps[index];
-                    
-                    const statusEl = document.getElementById('status');
-                    const fillEl = document.getElementById('progressFill');
-                    const messagesEl = document.getElementById('messages');
-                    
-                    if (s.delay && s.crisis) {
-                        // Момент паузы перед кризисом
-                        statusEl.textContent = "Что-то пошло не так...";
-                        statusEl.className = 'status';
-                        
-                        const msgDiv = document.createElement('div');
-                        msgDiv.className = 'message';
-                        msgDiv.style.display = 'block';
-                        msgDiv.style.background = '#fff5f5';
-                        msgDiv.style.color = '#c0392b';
-                        msgDiv.textContent = "⚠️ Критическая ошибка в системе";
-                        messagesEl.appendChild(msgDiv);
-                        
-                        setTimeout(() => {
-                            index++;
-                            showNext();
-                        }, s.delay);
-                        index++;
-                        continue;
-                    }
-                    
-                    if (s.crisis) {
-                        statusEl.textContent = s.status;
-                        statusEl.className = 'status crisis';
-                        
-                        const msgDiv = document.createElement('div');
-                        msgDiv.className = 'message crisis';
-                        msgDiv.style.display = 'block';
-                        msgDiv.textContent = s.message;
-                        messagesEl.appendChild(msgDiv);
-                        
-                        if (s.falling) {
-                            fillEl.className = 'progress-fill falling';
-                        }
-                    } else {
-                        statusEl.textContent = s.status;
-                        statusEl.className = 'status';
-                        
-                        if (s.message) {
-                            const msgDiv = document.createElement('div');
-                            msgDiv.className = 'message';
-                            msgDiv.style.display = 'block';
-                            msgDiv.textContent = s.message;
-                            messagesEl.appendChild(msgDiv);
-                        }
-                    }
-                    
-                    if (s.progress !== undefined) {
-                        fillEl.style.width = s.progress + '%';
-                    }
+    function add(val) {
+      if (display === '0' && val !== '.') {
+        display = val;
+      } else {
+        display += val;
+      }
+      update();
+    }
 
-                    index++;
-                    
-                    const delay = s.delay || 1800;
-                    setTimeout(showNext, delay);
-                } else {
-                    showResult();
-                }
-            }
+    function clearCalc() {
+      display = '0';
+      update();
+    }
 
-            showNext();
-        }
+    function showPrices() {
+      document.getElementById('calc').style.display = 'none';
+      document.getElementById('prices').style.display = 'block';
+    }
 
-        function showResult() {
-            const fakeAnswer = Math.floor(Math.random() * 10) + 1;
+    function showCard() {
+      document.getElementById('prices').style.display = 'none';
+      document.getElementById('card').style.display = 'block';
+    }
 
-            const wrongMessages = [
-                `Нейросеть уверена на 99.9%: это число — ${fakeAnswer}!`,
-                `ИИ синхронизировал все кванты и выдал: ${fakeAnswer}. Ошибся, бывает 😅`,
-                `Вероятность правильного ответа 0.01%. Результат: ${fakeAnswer}!`,
-                `Алгоритм вычислил: ${fakeAnswer}. Промах!`,
-                `База данных говорит: ${fakeAnswer}. Неверно!`
-            ];
+    function showJoke() {
+      document.getElementById('card').style.display = 'none';
+      document.getElementById('joke').style.display = 'block';
+    }
 
-            const resultDiv = document.getElementById('result');
-            resultDiv.style.display = 'block';
-            resultDiv.innerHTML = `Моё число: <span style="font-size: 42px; font-weight: 400;">${fakeAnswer}</span>`;
-            
-            const msgDiv = document.createElement('div');
-            msgDiv.className = 'message';
-            msgDiv.style.display = 'block';
-            msgDiv.style.background = '#fff3f3';
-            msgDiv.textContent = wrongMessages[Math.floor(Math.random() * wrongMessages.length)];
-            document.getElementById('messages').appendChild(msgDiv);
-
-            document.getElementById('submitBtn').disabled = false;
-            document.getElementById('resetBtn').style.display = 'inline-block';
-        }
-
-        function reset() {
-            document.getElementById('numberInput').value = '';
-            document.getElementById('progressContainer').style.display = 'none';
-            document.getElementById('progressFill').style.width = '0%';
-            document.getElementById('progressFill').className = 'progress-fill';
-            document.getElementById('messages').innerHTML = '';
-            document.getElementById('result').style.display = 'none';
-            document.getElementById('resetBtn').style.display = 'none';
-            document.getElementById('status').textContent = '';
-            document.getElementById('status').className = 'status';
-        }
-    </script>
+    function back() {
+      document.getElementById('prices').style.display = 'none';
+      document.getElementById('card').style.display = 'none';
+      document.getElementById('calc').style.display = 'block';
+    }
+  </script>
 </body>
 </html>
