@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Угадай число</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #fafafa;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+        .container {
+            background: #fff;
+            padding: 50px;
+            border-radius: 16px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+        }
+        h1 {
+            font-size: 1.8em;
+            font-weight: 300;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 35px;
+        }
+        input {
+            padding: 16px;
+            font-size: 32px;
+            font-weight: 300;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            width: 120px;
+            text-align: center;
+            outline: none;
+            transition: 0.2s;
+        }
+        input:focus {
+            border-color: #333;
+        }
+        button {
+            display: block;
+            margin: 25px auto 0;
+            padding: 14px 36px;
+            font-size: 15px;
+            background: #111;
+            border: none;
+            border-radius: 30px;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #333;
+        }
+        button:disabled {
+            opacity: 0.4;
+        }
+        .progress-container {
+            margin-top: 35px;
+            display: none;
+        }
+        .progress-bar {
+            height: 4px;
+            background: #f0f0f0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #111;
+            width: 0%;
+            transition: width 1.5s ease-out;
+        }
+        .progress-fill.falling {
+            transition: width 2s ease-in;
+        }
+        .status {
+            margin-top: 18px;
+            font-size: 14px;
+            color: #666;
+            min-height: 45px;
+        }
+        .status.crisis {
+            color: #e74c3c;
+            font-weight: 500;
+        }
+        .result {
+            margin-top: 30px;
+            font-size: 24px;
+            font-weight: 300;
+            display: none;
+            padding: 25px;
+            background: #fafafa;
+            border-radius: 12px;
+            animation: fadeIn 0.4s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message {
+            margin-top: 18px;
+            padding: 18px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+            display: none;
+            animation: slideIn 0.4s;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message.crisis {
+            background: #fff0f0;
+            color: #c0392b;
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .reset-btn {
+            margin-top: 20px;
+            padding: 12px 28px;
+            font-size: 14px;
+            background: transparent;
+            border: 1px solid #ccc;
+            color: #666;
+        }
+        .reset-btn:hover {
+            border-color: #333;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Введи число</h1>
+        <p class="subtitle">А я попробую угадать</p>
+        
+        <input type="number" id="numberInput" min="1" max="10" placeholder="?">
+        <br>
+        <button id="submitBtn" onclick="startProcess()">Отправить</button>
+        
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="status" id="status"></div>
+        </div>
+        
+        <div id="messages"></div>
+        
+        <div class="result" id="result"></div>
+        
+        <button class="reset-btn" id="resetBtn" onclick="reset()" style="display:none;">Начать заново</button>
+    </div>
+
+    <script>
+        let progress = 0;
+        
+        const steps = [
+            { progress: 15, status: "Подключение", message: "Анализируем входящие данные..." },
+            { progress: 30, status: "Обработка", message: "ИИ утверждает: это точно не одиннадцать 🤔" },
+            { progress: 45, status: "Сопоставление", message: "По данным нейросети, число пахнет двойкой" },
+            { progress: 60, status: "Корреляция", message: "Матрица показывает: 7, но это неточно" },
+            { progress: 75, status: "Консультация", message: "Вызываем психолога..." },
+            { delay: 1500, crisis: true },
+            { progress: 25, status: "Кризис", message: "Психолог попал в психушку", crisis: true, falling: true },
+            { progress: 40, status: "Восстановление", message: "Оставшиеся сотрудники добивают анализ" },
+            { progress: 65, status: "Альтернатива", message: "Эйнштейн советует: 3 или 4. Он давно умер" },
+            { progress: 85, status: "Финал", message: "ГПТ-5 выдал результат" },
+            { progress: 100, status: "Готово", message: "" }
+        ];
+
+        function startProcess() {
+            const input = document.getElementById('numberInput');
+            const userNumber = parseInt(input.value);
+
+            if (isNaN(userNumber) || userNumber < 1 || userNumber > 10) {
+                alert('Введите число от 1 до 10');
+                return;
+            }
+
+            progress = 0;
+            
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('progressContainer').style.display = 'block';
+            document.getElementById('messages').innerHTML = '';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('resetBtn').style.display = 'none';
+            document.getElementById('progressFill').className = 'progress-fill';
+
+            let index = 0;
+
+            function showNext() {
+                if (index < steps.length) {
+                    const s = steps[index];
+                    
+                    const statusEl = document.getElementById('status');
+                    const fillEl = document.getElementById('progressFill');
+                    const messagesEl = document.getElementById('messages');
+                    
+                    if (s.delay && s.crisis) {
+                        // Момент паузы перед кризисом
+                        statusEl.textContent = "Что-то пошло не так...";
+                        statusEl.className = 'status';
+                        
+                        const msgDiv = document.createElement('div');
+                        msgDiv.className = 'message';
+                        msgDiv.style.display = 'block';
+                        msgDiv.style.background = '#fff5f5';
+                        msgDiv.style.color = '#c0392b';
+                        msgDiv.textContent = "⚠️ Критическая ошибка в системе";
+                        messagesEl.appendChild(msgDiv);
+                        
+                        setTimeout(() => {
+                            index++;
+                            showNext();
+                        }, s.delay);
+                        index++;
+                        continue;
+                    }
+                    
+                    if (s.crisis) {
+                        statusEl.textContent = s.status;
+                        statusEl.className = 'status crisis';
+                        
+                        const msgDiv = document.createElement('div');
+                        msgDiv.className = 'message crisis';
+                        msgDiv.style.display = 'block';
+                        msgDiv.textContent = s.message;
+                        messagesEl.appendChild(msgDiv);
+                        
+                        if (s.falling) {
+                            fillEl.className = 'progress-fill falling';
+                        }
+                    } else {
+                        statusEl.textContent = s.status;
+                        statusEl.className = 'status';
+                        
+                        if (s.message) {
+                            const msgDiv = document.createElement('div');
+                            msgDiv.className = 'message';
+                            msgDiv.style.display = 'block';
+                            msgDiv.textContent = s.message;
+                            messagesEl.appendChild(msgDiv);
+                        }
+                    }
+                    
+                    if (s.progress !== undefined) {
+                        fillEl.style.width = s.progress + '%';
+                    }
+
+                    index++;
+                    
+                    const delay = s.delay || 1800;
+                    setTimeout(showNext, delay);
+                } else {
+                    showResult();
+                }
+            }
+
+            showNext();
+        }
+
+        function showResult() {
+            const fakeAnswer = Math.floor(Math.random() * 10) + 1;
+
+            const wrongMessages = [
+                `Нейросеть уверена на 99.9%: это число — ${fakeAnswer}!`,
+                `ИИ синхронизировал все кванты и выдал: ${fakeAnswer}. Ошибся, бывает 😅`,
+                `Вероятность правильного ответа 0.01%. Результат: ${fakeAnswer}!`,
+                `Алгоритм вычислил: ${fakeAnswer}. Промах!`,
+                `База данных говорит: ${fakeAnswer}. Неверно!`
+            ];
+
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `Моё число: <span style="font-size: 42px; font-weight: 400;">${fakeAnswer}</span>`;
+            
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message';
+            msgDiv.style.display = 'block';
+            msgDiv.style.background = '#fff3f3';
+            msgDiv.textContent = wrongMessages[Math.floor(Math.random() * wrongMessages.length)];
+            document.getElementById('messages').appendChild(msgDiv);
+
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('resetBtn').style.display = 'inline-block';
+        }
+
+        function reset() {
+            document.getElementById('numberInput').value = '';
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('progressFill').className = 'progress-fill';
+            document.getElementById('messages').innerHTML = '';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('resetBtn').style.display = 'none';
+            document.getElementById('status').textContent = '';
+            document.getElementById('status').className = 'status';
+        }
+    </script>
+</body>
+</html>
